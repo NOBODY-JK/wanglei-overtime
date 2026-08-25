@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>加班管理 - 王蕾</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #f5f6fa;
+      color: #1a1a1a;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+    }
+    .container {
+      width: 100%;
+      max-width: 430px;
+      background: #f5f6fa;
+      min-height: 100vh;
+      position: relative;
+      padding-bottom: 90px;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #fff;
+      font-size: 17px;
+      font-weight: 600;
+      color: #1a1a1a;
+    }
+    .header .back {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #333;
+    }
+    .header .record {
+      font-size: 14px;
+      color: #666;
+      font-weight: 400;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .status-bar {
+      background: #fff;
+      padding: 12px 18px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: #666;
+    }
+    .status-bar .moon {
+      width: 28px;
+      height: 28px;
+      background: linear-gradient(135deg, #ff9a56, #ff6b6b);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 15px;
+    }
+    .status-bar .overtime {
+      color: #ff6b6b;
+      font-weight: 500;
+      margin-left: auto;
+      background: #fff1f0;
+      padding: 4px 10px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+    .hero {
+      background: #fff;
+      padding: 24px 20px 28px;
+      text-align: center;
+      border-radius: 0 0 20px 20px;
+      margin-bottom: 12px;
+    }
+    .avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      margin: 0 auto 12px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 32px;
+      font-weight: 600;
+      box-shadow: 0 4px 16px rgba(102, 126, 234, 0.3);
+      overflow: hidden;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .avatar-label {
+      font-size: 13px;
+      color: #999;
+      margin-bottom: 14px;
+    }
+    .hero h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1a1a1a;
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .hero .subtitle {
+      font-size: 14px;
+      color: #666;
+      line-height: 1.6;
+    }
+    .hero .subtitle strong {
+      color: #1a1a1a;
+      font-weight: 600;
+    }
+    .packages {
+      padding: 12px 16px;
+    }
+    .package {
+      background: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+      border: 1.5px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+    .package:hover {
+      transform: translateY(-1px);
+    }
+    .package.selected {
+      border-color: #2b7efb;
+      background: #f0f7ff;
+    }
+    .radio {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid #d9d9d9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .package.selected .radio {
+      border-color: #2b7efb;
+      background: #2b7efb;
+    }
+    .radio::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      background: #fff;
+      border-radius: 50%;
+      display: none;
+    }
+    .package.selected .radio::after {
+      display: block;
+    }
+    .package-info {
+      flex: 1;
+      text-align: left;
+    }
+    .package-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: #1a1a1a;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .package-desc {
+      font-size: 13px;
+      color: #999;
+    }
+    .package-price {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .price {
+      font-size: 20px;
+      font-weight: 700;
+      color: #2b7efb;
+    }
+    .price .yen {
+      font-size: 14px;
+    }
+    .price .original {
+      font-size: 11px;
+      color: #999;
+      text-decoration: line-through;
+      font-weight: 400;
+      margin-right: 6px;
+    }
+    .price .original .yen {
+      font-size: 11px;
+    }
+    .price .yen.current {
+      font-size: 20px;
+    }
+    .price .free {
+      font-size: 20px;
+      color: #ff4d4f;
+    }
+    .price-note {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+      max-width: 110px;
+      line-height: 1.4;
+    }
+    .badge {
+      position: absolute;
+      top: -1px;
+      right: 16px;
+      background: #ff4d4f;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 0 0 8px 8px;
+      font-weight: 600;
+    }
+    .insurance {
+      margin: 4px 16px 16px;
+      background: linear-gradient(135deg, #fff9f0 0%, #fff5e6 100%);
+      border-radius: 16px;
+      padding: 16px 18px;
+      border: 1px solid #ffe4cc;
+    }
+    .insurance-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .shield {
+      width: 44px;
+      height: 44px;
+      background: #52c41a;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .insurance-title {
+      flex: 1;
+    }
+    .insurance-title .main {
+      font-size: 16px;
+      font-weight: 700;
+      color: #52c41a;
+      margin-bottom: 2px;
+    }
+    .insurance-title .sub {
+      font-size: 12px;
+      color: #999;
+    }
+    .insurance-amount {
+      text-align: right;
+    }
+    .insurance-amount .label {
+      font-size: 12px;
+      color: #999;
+      margin-bottom: 2px;
+    }
+    .insurance-amount .amount {
+      font-size: 20px;
+      font-weight: 700;
+      color: #52c41a;
+    }
+    .insurance-tags {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 12px;
+      color: #52c41a;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .tag::before {
+      content: "✓";
+      width: 14px;
+      height: 14px;
+      background: #52c41a;
+      color: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+    }
+    .footer {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      padding: 12px 16px 24px;
+      box-shadow: 0 -2px 12px rgba(0,0,0,0.06);
+      z-index: 100;
+    }
+    .pay-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #2b7efb 0%, #1a5fd6 100%);
+      color: #fff;
+      border: none;
+      border-radius: 24px;
+      padding: 15px 0;
+      font-size: 17px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(43, 126, 251, 0.3);
+      transition: all 0.2s ease;
+    }
+    .pay-btn:active {
+      transform: scale(0.98);
+      box-shadow: 0 2px 8px rgba(43, 126, 251, 0.2);
+    }
+    .toast {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(0,0,0,0.75);
+      color: #fff;
+      padding: 14px 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      z-index: 200;
+      display: none;
+      text-align: center;
+      max-width: 80%;
+    }
+    .watermark {
+      text-align: center;
+      font-size: 11px;
+      color: #ccc;
+      padding: 8px 0 80px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="back">＜</div>
+      <div>加班管理</div>
+      <div class="record">查看记录 ＞</div>
+    </div>
+
+    <div class="status-bar">
+      <div class="moon">🌙</div>
+      <div>当前时间 <span id="currentTime">19:42</span></div>
+      <div class="overtime">已超过下班时间</div>
+    </div>
+
+    <div class="hero">
+      <div class="avatar">王蕾</div>
+      <div class="avatar-label">已到下班时间</div>
+      <h1>支付加班费，让王蕾继续工作</h1>
+      <div class="subtitle">
+        <strong>王蕾</strong> 原定已下班。<br>
+        请选择延长工时套餐，按需继续安排工作。<br>
+        <span style="color:#999;font-size:12px;">身份：卑微牛马选调</span>
+      </div>
+    </div>
+
+    <div class="packages">
+      <div class="package" data-hours="2" data-price="199" onclick="selectPackage(this)">
+        <div class="radio"><span></span></div>
+        <div class="package-info">
+          <div class="package-title">继续工作 2 小时</div>
+          <div class="package-desc">预计结束时间：<span class="end-time">21:42</span></div>
+        </div>
+        <div class="package-price">
+          <div class="price"><span class="yen">¥</span>199</div>
+          <div class="price-note">适合处理遗留事项</div>
+        </div>
+      </div>
+
+      <div class="package" data-hours="4" data-price="499" onclick="selectPackage(this)">
+        <div class="radio"><span></span></div>
+        <div class="package-info">
+          <div class="package-title">继续工作 4 小时</div>
+          <div class="package-desc">预计结束时间：<span class="end-time">23:42</span></div>
+        </div>
+        <div class="package-price">
+          <div class="price"><span class="yen">¥</span>499</div>
+          <div class="price-note">适合紧急汇报与临时需求</div>
+        </div>
+      </div>
+
+      <div class="package selected" data-hours="night" data-price="0" onclick="selectPackage(this)">
+        <div class="badge">限时免费</div>
+        <div class="radio"><span></span></div>
+        <div class="package-info">
+          <div class="package-title">工作到凌晨</div>
+          <div class="package-desc">预计结束时间：<span class="end-time">01:42</span></div>
+        </div>
+        <div class="package-price">
+          <div class="price"><span class="original">¥1999</span><span class="yen current">¥</span><span class="free">0</span></div>
+          <div class="price-note">【限时免费】帮助员工适应狼性文化</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="insurance">
+      <div class="insurance-header">
+        <div class="shield">✓</div>
+        <div class="insurance-title">
+          <div class="main">已购买猝死保</div>
+          <div class="sub">不怕在工位上猝死企业要赔钱的烦恼</div>
+        </div>
+        <div class="insurance-amount">
+          <div class="label">最高保障</div>
+          <div class="amount">¥500万</div>
+        </div>
+      </div>
+      <div class="insurance-tags">
+        <div class="tag">24小时保障</div>
+        <div class="tag">猝死保障</div>
+        <div class="tag">企业无忧</div>
+      </div>
+    </div>
+
+    <div class="watermark">仅供娱乐，请勿当真</div>
+
+    <div class="footer">
+      <button class="pay-btn" onclick="pay()">立即支付并延长工时</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    function updateTime() {
+      const now = new Date();
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('currentTime').textContent = `${hours}:${minutes}`;
+
+      // 重新计算套餐结束时间
+      const packages = document.querySelectorAll('.package');
+      packages.forEach(pkg => {
+        if (pkg.dataset.hours === 'night') {
+          pkg.querySelector('.end-time').textContent = '00:00';
+          return;
+        }
+        const hoursMap = {
+          '2': 2,
+          '4': 4
+        };
+        const addHours = hoursMap[pkg.dataset.hours] || 0;
+        const end = new Date(now.getTime() + addHours * 60 * 60 * 1000);
+        const endH = String(end.getHours()).padStart(2, '0');
+        const endM = String(end.getMinutes()).padStart(2, '0');
+        pkg.querySelector('.end-time').textContent = `${endH}:${endM}`;
+      });
+    }
+
+    function selectPackage(el) {
+      document.querySelectorAll('.package').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+
+    function pay() {
+      const selected = document.querySelector('.package.selected');
+      const price = selected.dataset.price;
+      const endTime = selected.querySelector('.end-time').textContent;
+      const hourText = selected.querySelector('.package-title').textContent;
+      const params = new URLSearchParams({
+        plan: hourText,
+        end: endTime,
+        price: price
+      });
+      window.location.href = 'success.html?' + params.toString();
+    }
+
+    updateTime();
+    setInterval(updateTime, 1000);
+  </script>
+</body>
+</html>
